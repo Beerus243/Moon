@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Pour Moon — Scène spéciale 2027",
+  title: "Moon",
   description: "Une petite projection privée pour commencer 2027 avec le sourire.",
 };
 

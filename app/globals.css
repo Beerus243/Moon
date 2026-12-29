@@ -9,7 +9,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 button{font:inherit}
 .movie{position:relative;isolation:isolate;min-height:100svh;overflow:hidden;background:radial-gradient(ellipse at 50% 22%,#161827 0,#0b101e 39%,#08090d 100%)}
 .sky-glow{position:fixed;z-index:-1;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 38% at 50% 44%,rgba(72,23,37,.32),transparent 76%),radial-gradient(ellipse 45% 35% at 87% 78%,rgba(29,37,65,.28),transparent 75%);pointer-events:none}
-.sky-glow:before{content:"";position:absolute;left:50%;top:9svh;width:min(88vw,780px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;opacity:.62;background:radial-gradient(circle at 35% 28%,transparent 0 3%,#77706422 3.2% 4.5%,transparent 4.8%),radial-gradient(ellipse at 67% 61%,#635b5124 0 5%,transparent 5.5%),radial-gradient(ellipse at 29% 67%,#766d5b22 0 4%,transparent 4.5%),radial-gradient(ellipse at 56% 36%,#80766520 0 2.7%,transparent 3.2%),radial-gradient(circle at 36% 29%,#eee5d1 0,#cfc4ad 42%,#857c70 66%,#242333 72%,#111523 74%,transparent 74.5%);filter:drop-shadow(0 0 65px #d6b77935)}
+.sky-glow:before{content:"";position:absolute;left:50%;top:13svh;width:min(62vw,520px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;opacity:.52;background:radial-gradient(circle at 35% 28%,transparent 0 3%,#77706422 3.2% 4.5%,transparent 4.8%),radial-gradient(ellipse at 67% 61%,#635b5124 0 5%,transparent 5.5%),radial-gradient(ellipse at 29% 67%,#766d5b22 0 4%,transparent 4.5%),radial-gradient(ellipse at 56% 36%,#80766520 0 2.7%,transparent 3.2%),radial-gradient(circle at 36% 29%,#eee5d1 0,#cfc4ad 42%,#857c70 66%,#242333 72%,#111523 74%,transparent 74.5%);filter:drop-shadow(0 0 65px #d6b77935)}
 .sky-glow:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#080d1a2b,#080d1a66),radial-gradient(ellipse at 50% 34%,transparent 5%,#080d1a40 85%);}
 .moon-orbit{display:none}
 .grain{position:fixed;z-index:8;inset:0;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.7'/%3E%3C/svg%3E")}
@@ -31,3 +31,105 @@ button{font:inherit}
 .open-prompt{font-size:10px;letter-spacing:.15em}
 .post-button{font-size:11px;letter-spacing:.06em}
 @media(max-width:600px){.edition{font-size:8px;letter-spacing:.11em}.post-button{font-size:10px}}
+.hero-copy{margin-top:-70px}.hero-copy .gold-button{margin-top:28px}
+
+/* Première vue : titre et enveloppe visibles ensemble sans défilement. */
+.hero{height:clamp(170px,26svh,250px);min-height:0;max-height:none;padding:0 22px}
+.hero-copy{margin-top:0}
+.hero h1{font-size:clamp(58px,12vw,112px);margin:0}
+.envelope-scene{min-height:calc(74svh - 76px);padding:18px 24px 26px}
+.scene-title{margin:8px 0 5px}
+.scene-note{margin:0 0 5px}
+.envelope-button{width:min(68vw,350px);height:min(37vw,210px);min-height:160px;margin:10px auto 0}
+.open-prompt{margin-top:0;padding:10px 18px}
+@media(max-width:600px){
+  .hero{height:clamp(140px,23svh,190px);padding:0 18px}
+  .hero h1{font-size:clamp(58px,17vw,94px)}
+  .envelope-scene{min-height:calc(77svh - 64px);padding:10px 16px 16px}
+  .scene-title{font-size:clamp(30px,8vw,42px);margin:6px 0 4px}
+  .scene-note{font-size:12px;margin-bottom:2px}
+  .envelope-button{width:min(78vw,340px);height:min(44vw,23svh,190px);min-height:140px;margin-top:7px}
+  .open-prompt{padding:8px 14px}
+}
+@media(max-height:650px){
+  .hero{height:clamp(118px,20svh,155px)}
+  .envelope-scene{min-height:calc(80svh - 76px);padding-top:6px;padding-bottom:8px}
+  .scene-title{font-size:30px;margin:4px 0}
+  .envelope-button{height:min(36vw,20svh,160px);min-height:120px;margin-top:4px}
+  .open-prompt{padding:6px 12px}
+}
+
+/* Le titre garde de l'air autour de la lune. */
+.hero h1{font-size:clamp(46px,7.5vw,70px);letter-spacing:.17em}
+@media(max-width:600px){.hero h1{font-size:clamp(44px,12vw,60px)}}
+
+/* Ciel vivant, avec un mouvement lent qui reste en arrière-plan. */
+.sky-glow:before{animation:moon-drift 24s ease-in-out infinite alternate}
+.sky-glow:after{animation:nebula-breathe 14s ease-in-out infinite alternate}
+.stars{animation:stars-drift 48s ease-in-out infinite alternate}
+@keyframes moon-drift{from{transform:translateX(-50%) translateY(-5px) scale(.985)}to{transform:translateX(-50%) translateY(13px) scale(1.015)}}
+@keyframes nebula-breathe{from{opacity:.72}to{opacity:1}}
+@keyframes stars-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-8px,12px,0)}}
+
+/* L'astronaute donne un point d'intérêt discret au ciel. */
+.astronaut{position:fixed;z-index:0;top:29%;right:max(8vw,calc((100vw - 1100px)/2));width:clamp(52px,7vw,86px);color:#e8d7b4;opacity:.68;filter:drop-shadow(0 0 15px #d6b77944);pointer-events:none;animation:astronaut-float 7s ease-in-out infinite}
+.astronaut svg{display:block;width:100%;height:auto;overflow:visible}
+@keyframes astronaut-float{0%,100%{transform:translate3d(0,0,0) rotate(-7deg)}50%{transform:translate3d(-9px,-17px,0) rotate(5deg)}}
+.envelope-scene{position:relative;z-index:1}
+.hero{z-index:1}
+@media(max-width:600px){.astronaut{top:24%;right:5vw;width:48px;opacity:.52}}
+@media(prefers-reduced-motion:reduce){.sky-glow:before,.sky-glow:after,.stars,.astronaut{animation:none}}
+
+/* L'ouverture sort la lettre au-dessus de l'enveloppe avant le changement de scène. */
+.envelope-flap{transition:transform .95s cubic-bezier(.2,.82,.2,1),z-index 0s .48s}
+.letter-peek{transition:transform 1.35s .18s cubic-bezier(.16,.8,.25,1),z-index 0s .18s}
+.is-open .letter-peek{z-index:6;transform:translateY(-108%)}
+.is-open .envelope-shadow{opacity:.7;transform:scale(.92);transition:opacity .8s,transform .8s}
+.is-open .wax-seal{transform:translate(-50%,-50%) scale(1.65) rotate(25deg);opacity:0}
+
+/* Nouveau lettrage du nom, sans animation qui restaure l'ancien espacement. */
+.hero h1{position:relative;display:inline-block;font-family:'Playfair Display',Georgia,serif;font-size:clamp(52px,8vw,82px);font-style:italic;font-weight:400;letter-spacing:.015em;line-height:1.05;padding:0 .04em .2em;color:#f4e7c9;background:linear-gradient(115deg,#fff8e8 0%,#e7cf98 53%,#fff1d2 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-shadow:0 5px 30px #d6b77925}
+.hero h1::after{content:"";position:absolute;left:50%;bottom:0;width:48px;height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,#d6b779,transparent);box-shadow:0 0 12px #d6b77966}
+@media(max-width:600px){.hero h1{font-size:clamp(48px,13vw,64px)}}
+@keyframes title-in{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+
+/* Le premier O du titre devient un croissant, sans casser l'annonce « MOON ». */
+.hero h1{background:none;color:#f4e7c9;-webkit-text-fill-color:initial;text-shadow:0 5px 30px #d6b77925;letter-spacing:.015em}
+
+/* Mouvement plus ample dans le ciel, tout en gardant une lecture calme. */
+.sky-glow:before{animation:moon-drift 34s ease-in-out infinite alternate}
+@keyframes moon-drift{from{transform:translateX(-50%) translateY(-15px) rotate(-1.2deg) scale(.96)}to{transform:translateX(-50%) translateY(20px) rotate(1.2deg) scale(1.04)}}
+.sky-glow:after{background-size:100% 100%,190% 160%;background-position:0 0,0% 50%;animation:nebula-shift 17s ease-in-out infinite alternate}
+@keyframes nebula-shift{from{background-position:0 0,0% 50%;opacity:.78}to{background-position:0 0,100% 50%;opacity:1}}
+.stars{animation:stars-drift 31s ease-in-out infinite alternate}
+@keyframes stars-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-20px,25px,0)}}
+.shooting-stars i{animation-duration:9s}
+.shooting-stars i:nth-child(2){animation-delay:2.2s;animation-duration:12s}
+.shooting-stars i:nth-child(3){animation-delay:5s;animation-duration:10s}
+.astronaut{animation-duration:5s}
+@media(prefers-reduced-motion:reduce){.sky-glow:before,.sky-glow:after,.stars,.astronaut,.shooting-stars i{animation:none}}
+.sky-glow:before{animation-duration:22s}
+
+/* Garde le mot MOON sans croissant, avec son lettrage doré. */
+.hero h1{background:linear-gradient(115deg,#fff8e8 0%,#e7cf98 53%,#fff1d2 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* Un bleu nuit profond remplace les noirs les plus durs du fond. */
+:root{--navy:#0c1225}
+body,html{background:#0c1225}
+.movie{background:radial-gradient(ellipse at 50% 22%,#24233b 0,#151e35 42%,#11182c 100%)}
+.sky-glow{background:radial-gradient(ellipse 66% 42% at 50% 42%,rgba(112,47,82,.28),transparent 76%),radial-gradient(ellipse 48% 38% at 18% 76%,rgba(50,72,130,.24),transparent 76%),radial-gradient(ellipse 48% 38% at 88% 75%,rgba(44,49,94,.28),transparent 76%)}
+.sky-glow:after{background:linear-gradient(180deg,rgba(12,18,37,.1),rgba(12,18,37,.3)),radial-gradient(ellipse at 50% 34%,transparent 5%,rgba(13,19,38,.17) 85%)}
+
+/* Sur ordinateur, la lettre a plus d'espace et se lit comme une vraie page. */
+@media(min-width:801px){
+  .paper{max-width:760px;min-height:920px;padding:76px 84px 82px}
+  .letter-copy{font-size:26px;line-height:1.5}
+  .letter-copy p{margin-bottom:19px}
+  .wishes{margin:28px 0 18px;padding-left:19px}
+  .wishes p{font-size:22px;line-height:1.5;margin-bottom:13px}
+}
+
+/* La lune appartient au décor de la page et défile avec lui. */
+.sky-glow{position:absolute;inset:0}
+.sky-glow:before{top:8svh;width:min(50vw,400px);opacity:.46}
+@media(max-width:600px){.sky-glow:before{top:7svh;width:min(58vw,230px)}}
