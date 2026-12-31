@@ -113,6 +113,11 @@ export default function Home() {
           <circle cx="16" cy="18" r="2" fill="#f0dca8" /><circle cx="77" cy="83" r="2" fill="#f0dca8" />
         </svg>
       </div>
+      <div className="orbiting-planet" aria-hidden="true">
+        <i className="planet-ring" />
+        <i className="planet-body" />
+        <i className="planet-moon" />
+      </div>
       <div className="shooting-stars" aria-hidden="true"><i /><i /><i /></div>
       <header className="topbar">
         <a href="#top" className="brand" aria-label={content.header.homeLabel}>
