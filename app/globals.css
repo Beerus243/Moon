@@ -168,3 +168,69 @@ body,html{background:#0c1225}
   .envelope-scene{min-height:calc(69svh - 76px);padding-top:12px;padding-bottom:20px}
   .envelope-button{height:min(22vw,220px);min-height:170px}
 }
+
+/* Feuille de parchemin : fibres discrètes, bords patinés et double filet. */
+.paper{
+  border:1px solid #a78a5d;
+  border-radius:3px 5px 4px 2px;
+  background-color:#eddbb7;
+  background-image:
+    radial-gradient(ellipse at 2% 3%,rgba(117,80,37,.19),transparent 22%),
+    radial-gradient(ellipse at 98% 96%,rgba(118,78,35,.16),transparent 24%),
+    radial-gradient(ellipse at 84% 12%,rgba(255,249,227,.64),transparent 37%),
+    repeating-linear-gradient(0deg,rgba(91,67,39,.025) 0 1px,transparent 1px 4px),
+    linear-gradient(112deg,#f3e5c6 0%,#e9d5ae 54%,#f1dfbc 100%);
+  box-shadow:0 30px 100px #0007,inset 0 0 38px 8px rgba(112,78,39,.22),inset 0 1px 0 #fff5d4;
+}
+.paper:before{
+  inset:10px;
+  border:1px solid rgba(126,94,54,.38);
+  box-shadow:inset 0 0 0 5px rgba(133,99,56,.045),inset 0 0 0 6px rgba(255,249,222,.35);
+}
+@media(max-width:600px){.paper{border-radius:2px 4px 3px 2px}}
+
+/* Rouleau de quête : baguettes, sceau de chapitre et objectifs. */
+.paper{margin-top:40px}
+.scroll-roll{position:absolute;z-index:2;left:-9px;right:-9px;height:18px;border:1px solid #907044;border-radius:50% / 9px;background:linear-gradient(180deg,#f3e4c1 0%,#c6a775 45%,#9f7949 52%,#dfc797 100%);box-shadow:0 3px 8px #4a321e44,inset 0 1px 2px #fff2cc}
+.scroll-roll-top{top:-10px}
+.scroll-roll-bottom{bottom:-10px}
+.scroll-roll:before,.scroll-roll:after{content:"";position:absolute;top:-1px;width:19px;height:18px;border:1px solid #82613d;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f2dfb6,#a77e4c 72%,#785535);box-shadow:0 2px 5px #422c1c55}
+.scroll-roll:before{left:-3px}
+.scroll-roll:after{right:-3px}
+.quest-heading{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:0 0 28px;padding:11px 16px 10px;border-block:1px solid rgba(126,94,54,.32);color:#775934;text-align:center}
+.quest-heading strong{font:600 10px/1.4 'DM Sans',sans-serif;letter-spacing:.28em}
+.quest-heading>span{color:#ae8750;font-size:15px}
+.quest-heading small{flex-basis:100%;margin-top:-7px;font-size:8px;letter-spacing:.22em;color:#96764e}
+.quest-objectives-title{display:block;margin:0 0 14px;font:600 9px/1.4 'DM Sans',sans-serif;letter-spacing:.23em;color:#86613a}
+.quest-objectives-title:after{content:"";display:inline-block;width:22px;height:1px;margin:0 0 3px 9px;background:#aa895c}
+@media(max-width:600px){
+  .paper{margin-top:32px}
+  .quest-heading{gap:8px;margin-bottom:23px;padding:9px 10px}
+  .quest-heading strong{font-size:9px;letter-spacing:.2em}
+  .quest-heading small{font-size:7px}
+}
+
+/* Rapproche le rouleau du papyrus vertical de la référence. */
+.paper:before{inset:3px;border:0;box-shadow:inset 0 0 18px 5px rgba(122,77,35,.16)}
+.scroll-roll{left:-12px;right:-12px;height:20px;border-color:#54371f;border-radius:50% / 10px;background:linear-gradient(90deg,#4b2d1b 0 3%,#a37b49 3% 4%,transparent 4% 96%,#a37b49 96% 97%,#4b2d1b 97%),linear-gradient(180deg,#eed8a7 0%,#b8894e 30%,#76502e 53%,#cda66b 82%,#6b4829 100%);box-shadow:0 4px 8px #422b1b66,inset 0 1px 2px #f7e4ba}
+.scroll-roll-top{top:-12px}
+.scroll-roll-bottom{bottom:-12px}
+.scroll-roll:before,.scroll-roll:after{top:-3px;width:25px;height:24px;border:1px solid #3b281a;background:radial-gradient(circle at 34% 28%,#8a5935 0,#59371f 48%,#321f14 100%);box-shadow:0 3px 6px #35231588,inset 0 1px 2px #c49a67}
+.scroll-roll:before{left:-2px}
+.scroll-roll:after{right:-2px}
+
+/* La sortie de l'enveloppe attend la fin du mouvement du mini-papier. */
+.envelope-scene.scene-leaving{pointer-events:none;animation:envelope-vanish .55s ease-in both}
+@keyframes envelope-vanish{to{opacity:0;transform:translateY(-18px) scale(.97);filter:blur(2px)}}
+
+/* Au retour, la grande feuille se replie pendant que la petite rentre dans l'enveloppe. */
+.letter-scene.scene-closing{pointer-events:none}
+.letter-scene.scene-closing .paper{transform-origin:50% 50%;animation:paper-reseal .65s cubic-bezier(.4,0,.8,.5) both}
+@keyframes paper-reseal{
+  0%{opacity:1;transform:rotate(-.2deg) scale(1);filter:blur(0)}
+  55%{opacity:.72;transform:translateY(14px) rotate(.4deg) scale(.94,.96);filter:blur(.4px)}
+  100%{opacity:0;transform:translateY(34px) rotate(.8deg) scale(.82,.88);filter:blur(2px)}
+}
+
+/* L’enveloppe doit vraiment sortir du flux quand la lettre est ouverte. */
+.envelope-scene.scene-hidden{display:none}

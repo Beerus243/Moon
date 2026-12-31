@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowRight, MoonStar, Sparkles, Stars } from "lucide-react";
 
-type Scene = "envelope" | "letter" | "closing" | "final";
+type Scene = "envelope" | "opening" | "letter" | "closing" | "final";
 
 const content = {
   header: {
@@ -17,7 +17,7 @@ const content = {
     title: "Une lettre t’attend",
     note: "Un petit mot, écrit rien que pour toi.",
     openLabel: "Ouvrir la lettre",
-    salutation: "Chère Moon,",
+    salutation: "Ma très chère Moon,",
     preview: "Pour cette nouvelle année…",
     sealInitial: "F",
     opening: "Le sceau se brise…",
@@ -25,22 +25,14 @@ const content = {
   },
   letter: {
     paragraphs: [
-      "Pour cette nouvelle année, je pourrais te souhaiter la santé, la réussite, le bonheur et toutes ces belles choses qu'on retrouve dans les discours de fin de film.",
-      "Mais je vais surtout te souhaiter une année pleine de belles découvertes, de moments mémorables et de fous rires.",
-      "Continue d'être cette personne avec qui les conversations ont parfois des allures de scénario imprévisible.",
-      "Il y a des personnes qui rendent une journée plus légère simplement par leur présence. Tu fais partie de celles-là.",
-      "Je suis vraiment content que nos chemins se soient croisés, et j'espère qu'on aura encore beaucoup de conversations, de rires et de beaux souvenirs à ajouter à notre histoire.",
-      "J'aime nos échanges parce qu'ils peuvent passer du sérieux au complètement absurde en quelques phrases, et qu'ils arrivent souvent à me faire sourire après coup.",
-      "J'espère que tu trouveras du temps pour ce qui te fait vibrer : les nouveaux épisodes, les projets qui t'enthousiasment, les personnes qui te font du bien et les pauses qui font du bien aussi.",
-      "Et si l'année traverse un chapitre plus compliqué, rappelle-toi que tu n'as pas besoin d'être au meilleur de ta forme tous les jours. Tu peux ralentir, souffler, puis reprendre quand tu le sentiras.",
-      "Et surtout, ne change pas. Le personnage est déjà très bien écrit.",
+      "Je te souhaite une très belle nouvelle année ! Que 2027 soit généreuse avec toi. Je sais que tu n'aimes pas les choses ennuyeuses, alors je vais faire court.",
+      "Je te souhaite une année remplie de bonne humeur, une santé de fer et surtout beaucoup plus de money (parce que les bonnes intentions ne paient malheureusement pas les factures).",
+      "On ne se connaît que depuis peu, mais je dois avouer que j'adore nos petites conversations, aussi brèves soient-elles. J'espère qu'on en aura beaucoup d'autres à se raconter cette année.",
+      "Que 2027 t'apporte autant de bonheur que tu en mérites… et peut-être quelques jolies surprises dont je pourrais être responsable.",
+      "Sur ce, profite bien de ton année, Moon. Et garde-moi quand même une petite place dans tes bonnes résolutions.",
     ],
-    wishes: [
-      "Que ton année ait moins de fillers, plus d'épisodes légendaires et plein de petites scènes qui deviennent de bons souvenirs.",
-      "Que tes problèmes soient moins coriaces que les antagonistes de tes animés préférés, et que tu trouves toujours une bonne alliée dans ton équipe.",
-      "Et que chaque arc narratif t'apporte quelque chose de beau, avec un happy ending quand tu en as le plus besoin.",
-    ],
-    closing: "Très belle année 2027, Moon.",
+    wishes: [],
+    closing: "",
     signatureIntro: "Avec toute mon amitié,",
     signatureName: "Fabrice",
     credits: "2027 · Fin de la scène",
@@ -71,24 +63,29 @@ export default function Home() {
   const [scene, setScene] = useState<Scene>("envelope");
   const [opened, setOpened] = useState(false);
   const [postCredit, setPostCredit] = useState(false);
+  const envelopeBusy = opened || scene === "opening" || scene === "closing";
 
   useEffect(() => {
     if (!opened) return;
-    const timer = window.setTimeout(() => {
+    let scrollTimer: number | undefined;
+    const exitTimer = window.setTimeout(() => setScene("opening"), 1550);
+    const letterTimer = window.setTimeout(() => {
       setScene("letter");
-      window.setTimeout(() => document.getElementById("letter")?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
-    }, 1900);
-    return () => window.clearTimeout(timer);
+      scrollTimer = window.setTimeout(() => document.getElementById("letter")?.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+    }, 2100);
+    return () => {
+      window.clearTimeout(exitTimer);
+      window.clearTimeout(letterTimer);
+      if (scrollTimer) window.clearTimeout(scrollTimer);
+    };
   }, [opened]);
 
   const closeLetter = () => {
     if (scene !== "letter") return;
     setScene("closing");
     window.setTimeout(() => document.getElementById("envelope")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
-    window.setTimeout(() => {
-      setOpened(false);
-      setScene("envelope");
-    }, 850);
+    window.setTimeout(() => setOpened(false), 650);
+    window.setTimeout(() => setScene("envelope"), 2300);
   };
 
   const continueToFinal = () => {
@@ -133,10 +130,10 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="envelope" className={`envelope-scene scene ${scene === "envelope" || scene === "closing" ? "scene-active" : "scene-hidden"}`} aria-label={content.envelope.ariaLabel}>
+      <section id="envelope" style={scene === "letter" || scene === "final" ? { display: "none" } : undefined} className={`envelope-scene scene ${scene === "opening" ? "scene-leaving" : scene === "envelope" || scene === "closing" ? "scene-active" : "scene-hidden"}`} aria-label={content.envelope.ariaLabel}>
         <h2 className="scene-title">{content.envelope.title}<span>.</span></h2>
         <p className="scene-note">{content.envelope.note}</p>
-        <button className={`envelope-button ${opened ? "is-open" : ""}`} onClick={() => !opened && setOpened(true)} aria-label={content.envelope.openLabel} aria-pressed={opened} disabled={opened}>
+        <button className={`envelope-button ${opened ? "is-open" : ""}`} onClick={() => !envelopeBusy && setOpened(true)} aria-label={content.envelope.openLabel} aria-pressed={opened} disabled={envelopeBusy}>
           <span className="envelope-shadow" />
           <span className="envelope-back" />
           <span className="letter-peek"><span>{content.envelope.salutation}</span><i>{content.envelope.preview}</i></span>
@@ -144,23 +141,26 @@ export default function Home() {
           <span className="envelope-flap" />
           <span className="wax-seal"><span>{content.envelope.sealInitial}</span></span>
         </button>
-        <button className="open-prompt" onClick={() => !opened && setOpened(true)} disabled={opened}>
+        <button className="open-prompt" onClick={() => !envelopeBusy && setOpened(true)} disabled={envelopeBusy}>
           {opened ? content.envelope.opening : content.envelope.openPrompt} {!opened && <span>↗</span>}
         </button>
       </section>
 
       <section id="letter" className={`letter-scene scene ${scene === "letter" ? "scene-active" : scene === "closing" ? "scene-closing" : "scene-hidden"}`}>
         <article className="paper">
+          <span className="scroll-roll scroll-roll-top" aria-hidden="true" />
+          <div className="quest-heading reveal-line"><span aria-hidden="true">✧</span><strong>QUÊTE SPÉCIALE</strong><span aria-hidden="true">✧</span><small>2027 · CHAPITRE I</small></div>
           <p className="salutation reveal-line">{content.envelope.salutation}</p>
           <div className="letter-copy">
             {content.letter.paragraphs.map((line, i) => <p className="reveal-line" style={{ animationDelay: `${.28 + i * .32}s` }} key={line}>{line}</p>)}
-            <div className="wishes reveal-line" style={{ animationDelay: "3.2s" }}>
+            {content.letter.wishes.length > 0 && <div className="wishes reveal-line" style={{ animationDelay: "3.2s" }}>
+              <span className="quest-objectives-title">OBJECTIFS BONUS</span>
               {content.letter.wishes.map((wish) => <p key={wish}>{wish}</p>)}
-            </div>
+            </div>}
           </div>
-          <div className="paper-rule" />
-          <p className="closing reveal-line" style={{ animationDelay: "3.65s" }}>{content.letter.closing}</p>
+          {content.letter.closing && <><div className="paper-rule" /><p className="closing reveal-line" style={{ animationDelay: "3.65s" }}>{content.letter.closing}</p></>}
           <div className="signature-row"><span>{content.letter.signatureIntro}</span><strong>{content.letter.signatureName}</strong><small>{content.letter.credits}</small></div>
+          <span className="scroll-roll scroll-roll-bottom" aria-hidden="true" />
         </article>
         <p className="paper-aside">{content.letter.aside}</p>
         <div className="letter-actions">
