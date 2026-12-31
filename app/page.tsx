@@ -31,8 +31,8 @@ const content = {
       "Que 2027 t'apporte autant de bonheur que tu en mérites… et peut-être quelques jolies surprises dont je pourrais être responsable.",
       "Sur ce, profite bien de ton année, Moon. Et garde-moi quand même une petite place dans tes bonnes résolutions.",
     ],
-    signatureIntro: "Avec toute mon amitié,",
-    signatureName: "Fabrice",
+    signatureIntro: "Avec toute mon affection,",
+    signatureName: "Fababy",
     closeButton: "Replier la lettre",
     continueButton: "Voir le final",
   },
@@ -47,6 +47,7 @@ const content = {
 export default function Home() {
   const [scene, setScene] = useState<Scene>("envelope");
   const [opened, setOpened] = useState(false);
+  const [fireworkBurst, setFireworkBurst] = useState(0);
   const closeTimer = useRef<number | undefined>(undefined);
   const envelopeBusy = opened || scene === "opening" || scene === "closing";
 
@@ -57,6 +58,7 @@ export default function Home() {
       const destination = event.state?.moonScene as Scene | undefined;
       if (destination === "final") {
         setOpened(true);
+        setFireworkBurst((burst) => burst + 1);
         setScene("final");
         window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
         return;
@@ -105,6 +107,7 @@ export default function Home() {
   const continueToFinal = () => {
     window.history.pushState({ moonScene: "final" }, "", "#final");
     setOpened(true);
+    setFireworkBurst((burst) => burst + 1);
     setScene("final");
     window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
   };
@@ -176,7 +179,7 @@ export default function Home() {
       <section id="letter" className={`letter-scene scene ${scene === "letter" ? "scene-active" : scene === "closing" ? "scene-closing" : "scene-hidden"}`}>
         <article className="paper">
           <span className="scroll-roll scroll-roll-top" aria-hidden="true" />
-          <div className="quest-heading reveal-line"><span aria-hidden="true">✧</span><strong>QUÊTE SPÉCIALE</strong><span aria-hidden="true">✧</span><small>2027 · CHAPITRE I</small></div>
+          <div className="quest-heading reveal-line"><span aria-hidden="true">✧</span><strong>VŒUX 2027</strong><span aria-hidden="true">✧</span></div>
           <p className="salutation reveal-line">{content.envelope.salutation}</p>
           <div className="letter-copy">
             {content.letter.paragraphs.map((line, i) => <p className="reveal-line" style={{ animationDelay: `${.28 + i * .32}s` }} key={line}>{line}</p>)}
@@ -190,8 +193,8 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="final" className={`final-section scene ${scene === "final" ? "scene-active" : "scene-hidden"}`}>
-        <div className="fireworks" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      <section id="final" className={`final-section scene ${scene === "final" ? "scene-active" : "scene-hidden"}`} onClick={() => setFireworkBurst((burst) => burst + 1)}>
+        <div key={fireworkBurst} className="fireworks" aria-hidden="true"><i /><i /><i /><i /><i /></div>
         <div className="final-content">
           <Stars className="final-star" size={23} strokeWidth={1.2} />
           <h2>{content.final.titleFirstLine}<br /><em>{content.final.titleEmphasis}</em></h2>

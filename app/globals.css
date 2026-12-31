@@ -243,5 +243,14 @@ body,html{background:#0c1225}
 }
 @media(prefers-reduced-motion:reduce){.letter-scene.scene-active .paper,.letter-scene.scene-active .letter-actions,.letter-scene.scene-closing .paper,.letter-scene.scene-closing .letter-actions{animation-duration:.01ms;animation-delay:0s}}
 
+/* Chaque clic sur le final relance une salve courte et décalée. */
+.fireworks i{animation:firework 1.15s ease-out both}
+.fireworks i:nth-child(1){animation-delay:0s}
+.fireworks i:nth-child(2){animation-delay:.1s}
+.fireworks i:nth-child(3){animation-delay:.2s}
+.fireworks i:nth-child(4){animation-delay:.3s}
+.fireworks i:nth-child(5){animation-delay:.4s}
+@media(prefers-reduced-motion:reduce){.fireworks i{animation-duration:.01ms;animation-delay:0s}}
+
 /* L’enveloppe doit vraiment sortir du flux quand la lettre est ouverte. */
 .envelope-scene.scene-hidden{display:none}
