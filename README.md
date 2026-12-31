@@ -21,7 +21,7 @@ Ouvre ensuite [http://localhost:3000](http://localhost:3000).
 
 ## Personnalisation
 
-Le texte principal se trouve dans `app/page.tsx`, notamment le tableau `wishes`, la lettre et la scène post-générique.
+Les textes de la lettre et de la scène finale se trouvent dans `app/page.tsx`.
 
 ## Déploiement
 

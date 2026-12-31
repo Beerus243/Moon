@@ -4,6 +4,108 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowDown, MoonStar, Stars } from "lucide-react";
 
 type Scene = "envelope" | "opening" | "letter" | "closing" | "final";
+type FireworkBurst = { id: number; x: number; y: number };
+type Spark = { x: number; y: number; vx: number; vy: number; age: number; life: number; size: number; color: string };
+
+function Fireworks({ active, burst }: { active: boolean; burst: FireworkBurst }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sparksRef = useRef<Spark[]>([]);
+
+  useEffect(() => {
+    if (!active) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext("2d");
+    if (!canvas || !context) return;
+
+    let width = 0;
+    let height = 0;
+    const resize = () => {
+      const bounds = canvas.getBoundingClientRect();
+      width = bounds.width;
+      height = bounds.height;
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const bounds = canvas.getBoundingClientRect();
+    const originX = burst.x * bounds.width;
+    const originY = burst.y * bounds.height;
+    const colors = ["#ffe7a3", "#fff5d4", "#eac477", "#e9a89d"];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      for (let i = 0; i < 34; i += 1) {
+        const angle = (Math.PI * 2 * i) / 34;
+        const radius = 10 + (i % 4) * 3;
+        context.strokeStyle = colors[i % colors.length];
+        context.globalAlpha = 0.75;
+        context.lineWidth = 1;
+        context.beginPath();
+        context.moveTo(originX, originY);
+        context.lineTo(originX + Math.cos(angle) * radius, originY + Math.sin(angle) * radius);
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+      window.removeEventListener("resize", resize);
+      return;
+    }
+    for (let i = 0; i < 66; i += 1) {
+      const angle = (Math.PI * 2 * i) / 66 + (Math.random() - 0.5) * 0.075;
+      const speed = 1.5 + Math.random() * 3.1;
+      sparksRef.current.push({
+        x: originX,
+        y: originY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        age: 0,
+        life: 37 + Math.random() * 24,
+        size: 0.7 + Math.random() * 1.15,
+        color: colors[Math.floor(Math.random() * colors.length)],
+      });
+    }
+
+    let frame = 0;
+    const animate = () => {
+      context.clearRect(0, 0, width, height);
+      context.globalCompositeOperation = "lighter";
+      sparksRef.current = sparksRef.current.filter((spark) => spark.age < spark.life);
+      for (const spark of sparksRef.current) {
+        const previousX = spark.x;
+        const previousY = spark.y;
+        spark.x += spark.vx;
+        spark.y += spark.vy;
+        spark.vx *= 0.989;
+        spark.vy = spark.vy * 0.989 + 0.034;
+        spark.age += 1;
+        const fade = Math.pow(1 - spark.age / spark.life, 1.45);
+        context.globalAlpha = fade;
+        context.strokeStyle = spark.color;
+        context.lineWidth = spark.size;
+        context.lineCap = "round";
+        context.shadowColor = spark.color;
+        context.shadowBlur = 7 * fade;
+        context.beginPath();
+        context.moveTo(previousX, previousY);
+        context.lineTo(spark.x, spark.y);
+        context.stroke();
+      }
+      context.globalAlpha = 1;
+      context.shadowBlur = 0;
+      context.globalCompositeOperation = "source-over";
+      if (sparksRef.current.length) frame = window.requestAnimationFrame(animate);
+    };
+    frame = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", resize);
+    };
+  }, [active, burst.id, burst.x, burst.y]);
+
+  return <canvas ref={canvasRef} className="fireworks" aria-hidden="true" />;
+}
 
 const content = {
   header: {
@@ -39,7 +141,6 @@ const content = {
   final: {
     titleFirstLine: "À une année",
     titleEmphasis: "pleine de belles scènes.",
-    message: "Que 2027 t’apporte des histoires à raconter, des raisons de rire et juste assez de rebondissements pour ne jamais t’ennuyer.",
     sign: "Bonne année, Moon",
   },
 } as const;
@@ -47,7 +148,7 @@ const content = {
 export default function Home() {
   const [scene, setScene] = useState<Scene>("envelope");
   const [opened, setOpened] = useState(false);
-  const [fireworkBurst, setFireworkBurst] = useState(0);
+  const [fireworkBurst, setFireworkBurst] = useState<FireworkBurst>({ id: 0, x: 0.5, y: 0.28 });
   const closeTimer = useRef<number | undefined>(undefined);
   const envelopeBusy = opened || scene === "opening" || scene === "closing";
 
@@ -58,7 +159,7 @@ export default function Home() {
       const destination = event.state?.moonScene as Scene | undefined;
       if (destination === "final") {
         setOpened(true);
-        setFireworkBurst((burst) => burst + 1);
+        setFireworkBurst((burst) => ({ id: burst.id + 1, x: 0.5, y: 0.28 }));
         setScene("final");
         window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
         return;
@@ -107,9 +208,13 @@ export default function Home() {
   const continueToFinal = () => {
     window.history.pushState({ moonScene: "final" }, "", "#final");
     setOpened(true);
-    setFireworkBurst((burst) => burst + 1);
+    setFireworkBurst((burst) => ({ id: burst.id + 1, x: 0.5, y: 0.28 }));
     setScene("final");
     window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  };
+
+  const triggerFirework = (x: number, y: number) => {
+    setFireworkBurst((burst) => ({ id: burst.id + 1, x, y }));
   };
 
   const openLetter = () => {
@@ -193,12 +298,22 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="final" className={`final-section scene ${scene === "final" ? "scene-active" : "scene-hidden"}`} onClick={() => setFireworkBurst((burst) => burst + 1)}>
-        <div key={fireworkBurst} className="fireworks" aria-hidden="true"><i /><i /><i /><i /><i /></div>
+      <section id="final" className={`final-section scene ${scene === "final" ? "scene-active" : "scene-hidden"}`} role="button" tabIndex={scene === "final" ? 0 : -1} aria-label="Déclencher un feu d’artifice" onClick={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect();
+        triggerFirework(
+          Math.max(0.04, Math.min(0.96, (event.clientX - bounds.left) / bounds.width)),
+          Math.max(0.04, Math.min(0.8, (event.clientY - bounds.top) / bounds.height)),
+        );
+      }} onKeyDown={(event) => {
+        if ((event.key === "Enter" || event.key === " ") && !event.repeat) {
+          event.preventDefault();
+          triggerFirework(0.5, 0.28);
+        }
+      }}>
+        <Fireworks active={scene === "final"} burst={fireworkBurst} />
         <div className="final-content">
           <Stars className="final-star" size={23} strokeWidth={1.2} />
           <h2>{content.final.titleFirstLine}<br /><em>{content.final.titleEmphasis}</em></h2>
-          <p>{content.final.message}</p>
           <div className="final-sign">{content.final.sign} <span>✦</span></div>
         </div>
       </section>
