@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, MoonStar, Sparkles, Stars } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowDown, MoonStar, Stars } from "lucide-react";
 
 type Scene = "envelope" | "opening" | "letter" | "closing" | "final";
 
@@ -31,12 +31,8 @@ const content = {
       "Que 2027 t'apporte autant de bonheur que tu en mérites… et peut-être quelques jolies surprises dont je pourrais être responsable.",
       "Sur ce, profite bien de ton année, Moon. Et garde-moi quand même une petite place dans tes bonnes résolutions.",
     ],
-    wishes: [],
-    closing: "",
     signatureIntro: "Avec toute mon amitié,",
     signatureName: "Fabrice",
-    credits: "2027 · Fin de la scène",
-    aside: "À lire tranquillement. La séance t’appartient.",
     closeButton: "Replier la lettre",
     continueButton: "Voir le final",
   },
@@ -45,25 +41,46 @@ const content = {
     titleEmphasis: "pleine de belles scènes.",
     message: "Que 2027 t’apporte des histoires à raconter, des raisons de rire et juste assez de rebondissements pour ne jamais t’ennuyer.",
     sign: "Bonne année, Moon",
-    creditName: "Fabrice",
-    creditYear: "2027",
-    creditEnding: "FIN ?",
-    postButton: "Attends... il y a une scène après le générique",
-    postCard: [
-      "Petite confession, Blesing...",
-      "Je ne sais pas encore ce que 2027 nous réserve, mais je dois reconnaître que j’aimerais bien avoir quelques scènes supplémentaires avec toi.",
-      "Promis, je ne demanderai pas de spoiler sur la suite.",
-    ],
-    postSign: "Bonne année, Moon.",
-    signatureName: "— Fabrice",
   },
 } as const;
 
 export default function Home() {
   const [scene, setScene] = useState<Scene>("envelope");
   const [opened, setOpened] = useState(false);
-  const [postCredit, setPostCredit] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
   const envelopeBusy = opened || scene === "opening" || scene === "closing";
+
+  useEffect(() => {
+    window.history.replaceState({ moonScene: "envelope" }, "", "#top");
+    const handlePopState = (event: PopStateEvent) => {
+      window.clearTimeout(closeTimer.current);
+      const destination = event.state?.moonScene as Scene | undefined;
+      if (destination === "final") {
+        setOpened(true);
+        setScene("final");
+        window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+        return;
+      }
+      if (destination === "letter") {
+        setOpened(true);
+        setScene("letter");
+        window.setTimeout(() => document.getElementById("letter")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+        return;
+      }
+      setScene("closing");
+      const closeDuration = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 20 : 1120;
+      closeTimer.current = window.setTimeout(() => {
+        setOpened(false);
+        setScene("envelope");
+        window.setTimeout(() => document.getElementById("envelope")?.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+      }, closeDuration);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.clearTimeout(closeTimer.current);
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
 
   useEffect(() => {
     if (!opened) return;
@@ -82,15 +99,20 @@ export default function Home() {
 
   const closeLetter = () => {
     if (scene !== "letter") return;
-    setScene("closing");
-    window.setTimeout(() => document.getElementById("envelope")?.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
-    window.setTimeout(() => setOpened(false), 650);
-    window.setTimeout(() => setScene("envelope"), 2300);
+    window.history.back();
   };
 
   const continueToFinal = () => {
+    window.history.pushState({ moonScene: "final" }, "", "#final");
+    setOpened(true);
     setScene("final");
     window.setTimeout(() => document.getElementById("final")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+  };
+
+  const openLetter = () => {
+    if (envelopeBusy) return;
+    window.history.pushState({ moonScene: "letter" }, "", "#letter");
+    setOpened(true);
   };
 
   return (
@@ -117,7 +139,12 @@ export default function Home() {
       </div>
       <div className="shooting-stars" aria-hidden="true"><i /><i /><i /></div>
       <header className="topbar">
-        <a href="#top" className="brand" aria-label={content.header.homeLabel}>
+        <a href="#top" className="brand" aria-label={content.header.homeLabel} onClick={(event) => {
+          if (scene !== "envelope") {
+            event.preventDefault();
+            window.history.back();
+          }
+        }}>
           <MoonStar size={19} strokeWidth={1.35} />
           <span>{content.hero.title}<span className="gold">.</span></span>
         </a>
@@ -133,7 +160,7 @@ export default function Home() {
       <section id="envelope" style={scene === "letter" || scene === "final" ? { display: "none" } : undefined} className={`envelope-scene scene ${scene === "opening" ? "scene-leaving" : scene === "envelope" || scene === "closing" ? "scene-active" : "scene-hidden"}`} aria-label={content.envelope.ariaLabel}>
         <h2 className="scene-title">{content.envelope.title}<span>.</span></h2>
         <p className="scene-note">{content.envelope.note}</p>
-        <button className={`envelope-button ${opened ? "is-open" : ""}`} onClick={() => !envelopeBusy && setOpened(true)} aria-label={content.envelope.openLabel} aria-pressed={opened} disabled={envelopeBusy}>
+        <button className={`envelope-button ${opened ? "is-open" : ""}`} onClick={openLetter} aria-label={content.envelope.openLabel} aria-pressed={opened} disabled={envelopeBusy}>
           <span className="envelope-shadow" />
           <span className="envelope-back" />
           <span className="letter-peek"><span>{content.envelope.salutation}</span><i>{content.envelope.preview}</i></span>
@@ -141,7 +168,7 @@ export default function Home() {
           <span className="envelope-flap" />
           <span className="wax-seal"><span>{content.envelope.sealInitial}</span></span>
         </button>
-        <button className="open-prompt" onClick={() => !envelopeBusy && setOpened(true)} disabled={envelopeBusy}>
+        <button className="open-prompt" onClick={openLetter} disabled={envelopeBusy}>
           {opened ? content.envelope.opening : content.envelope.openPrompt} {!opened && <span>↗</span>}
         </button>
       </section>
@@ -153,16 +180,10 @@ export default function Home() {
           <p className="salutation reveal-line">{content.envelope.salutation}</p>
           <div className="letter-copy">
             {content.letter.paragraphs.map((line, i) => <p className="reveal-line" style={{ animationDelay: `${.28 + i * .32}s` }} key={line}>{line}</p>)}
-            {content.letter.wishes.length > 0 && <div className="wishes reveal-line" style={{ animationDelay: "3.2s" }}>
-              <span className="quest-objectives-title">OBJECTIFS BONUS</span>
-              {content.letter.wishes.map((wish) => <p key={wish}>{wish}</p>)}
-            </div>}
           </div>
-          {content.letter.closing && <><div className="paper-rule" /><p className="closing reveal-line" style={{ animationDelay: "3.65s" }}>{content.letter.closing}</p></>}
-          <div className="signature-row"><span>{content.letter.signatureIntro}</span><strong>{content.letter.signatureName}</strong><small>{content.letter.credits}</small></div>
+          <div className="signature-row"><span>{content.letter.signatureIntro}</span><strong>{content.letter.signatureName}</strong></div>
           <span className="scroll-roll scroll-roll-bottom" aria-hidden="true" />
         </article>
-        <p className="paper-aside">{content.letter.aside}</p>
         <div className="letter-actions">
           <button className="button close-button" onClick={closeLetter}><span aria-hidden="true">↶</span> {content.letter.closeButton}</button>
           <button className="button continue-button" onClick={continueToFinal}>{content.letter.continueButton} <ArrowDown size={15} /></button>
@@ -176,7 +197,6 @@ export default function Home() {
           <h2>{content.final.titleFirstLine}<br /><em>{content.final.titleEmphasis}</em></h2>
           <p>{content.final.message}</p>
           <div className="final-sign">{content.final.sign} <span>✦</span></div>
-          {!postCredit ? <button className="post-button" onClick={() => setPostCredit(true)}>{content.final.postButton} <ArrowRight size={15} /></button> : <div className="post-card"><Sparkles size={17} />{content.final.postCard.map((line) => <p key={line}>{line}</p>)}<span>{content.final.postSign}</span><strong>{content.final.signatureName}</strong></div>}
         </div>
       </section>
       <footer className="footer"><span aria-hidden="true">✦</span></footer>
